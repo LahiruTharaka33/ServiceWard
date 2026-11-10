@@ -27,14 +27,18 @@ Every change is written to an append-only change log (Administration → Change 
 
 Requirements: Node.js 20+.
 
+The database is PostgreSQL. Use either a hosted **Neon** database or the local dev server.
+
 ```bash
 npm install
-npm run db:start      # starts a local PostgreSQL (Prisma dev server) in the background
-cp .env.example .env  # then paste the TCP URL printed above into DATABASE_URL, and set SESSION_SECRET
-npm run db:migrate    # creates the tables
-npm run db:seed       # loads demo hospitals, machines and users
-npm run dev           # http://localhost:3000
+cp .env.example .env      # then fill in DATABASE_URL (+ DIRECT_URL for Neon) and SESSION_SECRET
+npx prisma migrate deploy # creates the tables
+npm run db:seed           # optional: loads demo data (deletes everything in the database first!)
+npm run dev               # http://localhost:3000
 ```
+
+For the local dev database, run `npm run db:start` first and use the URL it prints.
+When you change `prisma/schema.prisma`, run `npm run db:migrate` to create a new migration.
 
 ### Demo logins
 
