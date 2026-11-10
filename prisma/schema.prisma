@@ -1,0 +1,179 @@
+// MedEquip – biomedical equipment inventory and maintenance tracking.
+// Hierarchy: Hospital -> Department -> Device. Engineers are assigned to hospitals.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  ENGINEER
+  STAFF // doctors, nurses and other view-only staff
+}
+
+enum DeviceStatus {
+  OPERATIONAL
+  UNDER_MAINTENANCE
+  FAULTY
+  OUT_OF_SERVICE
+  DECOMMISSIONED
+}
+
+enum RiskLevel {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+enum MaintenanceType {
+  PREVENTIVE // scheduled service – drives the last/next service dates
+  CORRECTIVE // repair after a fault
+  CALIBRATION
+  SAFETY_TEST
+}
+
+enum MaintenanceOutcome {
+  PASSED
+  PASSED_WITH_NOTES
+  FAILED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         Role
+  jobTitle     String? // e.g. "Consultant Radiologist", "Biomedical Engineer"
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Staff (doctors etc.) belong to one hospital and can view only that hospital.
+  hospitalId String?
+  hospital   Hospital? @relation("HospitalStaff", fields: [hospitalId], references: [id])
+
+  // Engineers can be assigned to several hospitals.
+  assignments        EngineerAssignment[]
+  maintenanceRecords MaintenanceRecord[]
+  auditLogs          AuditLog[]
+}
+
+model Hospital {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  address   String?
+  phone     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  departments Department[]
+  staff       User[]               @relation("HospitalStaff")
+  engineers   EngineerAssignment[]
+}
+
+model EngineerAssignment {
+  engineerId String
+  hospitalId String
+  assignedAt DateTime @default(now())
+
+  engineer User     @relation(fields: [engineerId], references: [id], onDelete: Cascade)
+  hospital Hospital @relation(fields: [hospitalId], references: [id], onDelete: Cascade)
+
+  @@id([engineerId, hospitalId])
+}
+
+model Department {
+  id         String   @id @default(cuid())
+  hospitalId String
+  name       String
+  location   String? // floor / wing
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  hospital Hospital @relation(fields: [hospitalId], references: [id], onDelete: Restrict)
+  devices  Device[]
+
+  @@unique([hospitalId, name])
+}
+
+model DeviceType {
+  id                  String    @id @default(cuid())
+  name                String    @unique // "MRI Scanner", "CT Scanner", ...
+  category            String? // "Imaging", "Life support", ...
+  riskLevel           RiskLevel @default(MEDIUM)
+  defaultIntervalDays Int       @default(180)
+
+  devices Device[]
+}
+
+model Device {
+  id                  String       @id @default(cuid())
+  assetTag            String       @unique
+  serialNumber        String?
+  manufacturer        String?
+  model               String?
+  installDate         DateTime?    @db.Date
+  warrantyExpiry      DateTime?    @db.Date
+  status              DeviceStatus @default(OPERATIONAL)
+  serviceIntervalDays Int
+  notes               String?
+
+  // Derived from maintenance records (see src/lib/maintenance.ts). Never typed in directly.
+  lastServicedAt DateTime? @db.Date
+  nextDueAt      DateTime? @db.Date
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  departmentId String
+  department   Department @relation(fields: [departmentId], references: [id], onDelete: Restrict)
+  deviceTypeId String
+  deviceType   DeviceType @relation(fields: [deviceTypeId], references: [id], onDelete: Restrict)
+
+  maintenanceRecords MaintenanceRecord[]
+
+  @@index([departmentId])
+  @@index([nextDueAt])
+}
+
+model MaintenanceRecord {
+  id              String             @id @default(cuid())
+  type            MaintenanceType
+  performedAt     DateTime           @db.Date
+  outcome         MaintenanceOutcome
+  findings        String
+  statusAfter     DeviceStatus
+  // Optional manual next-due date (e.g. manufacturer asks for an earlier re-check).
+  nextDueOverride DateTime?          @db.Date
+  createdAt       DateTime           @default(now())
+
+  deviceId   String
+  device     Device @relation(fields: [deviceId], references: [id], onDelete: Restrict)
+  engineerId String
+  engineer   User   @relation(fields: [engineerId], references: [id], onDelete: Restrict)
+
+  @@index([deviceId, performedAt])
+}
+
+// Append-only change log. The app never updates or deletes rows here.
+model AuditLog {
+  id         String   @id @default(cuid())
+  action     String // "device.create", "maintenance.record", ...
+  entityType String
+  entityId   String
+  summary    String
+  details    Json?
+  createdAt  DateTime @default(now())
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
