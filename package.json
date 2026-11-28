@@ -1,5 +1,5 @@
 {
-  "name": "medequip",
+  "name": "serviceward",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "db:start": "prisma dev --name medequip --detach",
+    "db:start": "prisma dev --name serviceward --detach",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",

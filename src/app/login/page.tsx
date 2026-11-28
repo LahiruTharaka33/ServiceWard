@@ -16,7 +16,7 @@ export default async function LoginPage() {
       <div className="w-full max-w-sm">
         <div className="mb-8 flex flex-col items-center text-center">
           <Logo className="size-11" />
-          <h1 className="mt-4 text-2xl font-semibold tracking-tight">Sign in to MedEquip</h1>
+          <h1 className="mt-4 text-2xl font-semibold tracking-tight">Sign in to ServiceWard</h1>
           <p className="mt-1 text-sm text-slate-500">Medical equipment maintenance records</p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">

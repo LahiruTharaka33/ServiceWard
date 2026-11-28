@@ -28,7 +28,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
         <div className="flex h-full flex-col">
           <Link href="/" className="flex items-center gap-2.5 px-5 py-4">
             <Logo className="size-8" />
-            <span className="text-lg font-semibold tracking-tight">MedEquip</span>
+            <span className="text-lg font-semibold tracking-tight">ServiceWard</span>
           </Link>
           <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:flex-1 lg:flex-col lg:overflow-visible lg:pb-0">
             <NavLinks links={links} />

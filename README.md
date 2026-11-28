@@ -1,4 +1,4 @@
-# MedEquip
+# ServiceWard
 
 Inventory and maintenance tracking for biomedical equipment (MRI, CT scanners, ventilators, …) across hospitals.
 
@@ -46,11 +46,11 @@ The seed creates these users. All of them share the development password defined
 
 | Email | Role |
 | --- | --- |
-| admin@medequip.test | Administrator |
-| nimal@medequip.test | Engineer – City General Hospital |
-| kavindi@medequip.test | Engineer – both hospitals |
-| dr.perera@medequip.test | Doctor – City General Hospital (view only) |
-| nurse.silva@medequip.test | Nurse – Lakeside Teaching Hospital (view only) |
+| admin@serviceward.test | Administrator |
+| nimal@serviceward.test | Engineer – City General Hospital |
+| kavindi@serviceward.test | Engineer – both hospitals |
+| dr.perera@serviceward.test | Doctor – City General Hospital (view only) |
+| nurse.silva@serviceward.test | Nurse – Lakeside Teaching Hospital (view only) |
 
 Never use the seed or its password in production.
 

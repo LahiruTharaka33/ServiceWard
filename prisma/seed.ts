@@ -2,11 +2,11 @@
  * Demo data for local development and demos. Wipes existing data first.
  *
  * Demo logins (all use the same development password below):
- *   admin@medequip.test     – Administrator
- *   nimal@medequip.test     – Engineer, assigned to City General Hospital
- *   kavindi@medequip.test   – Engineer, assigned to both hospitals
- *   dr.perera@medequip.test – Doctor at City General Hospital (view only)
- *   nurse.silva@medequip.test – Nurse at Lakeside Teaching Hospital (view only)
+ *   admin@serviceward.test     – Administrator
+ *   nimal@serviceward.test     – Engineer, assigned to City General Hospital
+ *   kavindi@serviceward.test   – Engineer, assigned to both hospitals
+ *   dr.perera@serviceward.test – Doctor at City General Hospital (view only)
+ *   nurse.silva@serviceward.test – Nurse at Lakeside Teaching Hospital (view only)
  */
 import "dotenv/config";
 import bcrypt from "bcryptjs";
@@ -14,7 +14,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client";
 import type { DeviceStatus, MaintenanceType } from "../src/generated/prisma/enums";
 
-export const DEV_PASSWORD = "MedEquip#Dev2026";
+export const DEV_PASSWORD = "ServiceWard#Dev2026";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
 
@@ -68,12 +68,12 @@ async function main() {
   const lights = await type("Surgical Light", "Theatre equipment", "LOW", 365);
 
   const admin = await db.user.create({
-    data: { name: "Ayesha Fernando", email: "admin@medequip.test", passwordHash, role: "ADMIN", jobTitle: "Head of Clinical Engineering" },
+    data: { name: "Ayesha Fernando", email: "admin@serviceward.test", passwordHash, role: "ADMIN", jobTitle: "Head of Clinical Engineering" },
   });
   const nimal = await db.user.create({
     data: {
       name: "Nimal Jayasinghe",
-      email: "nimal@medequip.test",
+      email: "nimal@serviceward.test",
       passwordHash,
       role: "ENGINEER",
       jobTitle: "Biomedical Engineer",
@@ -83,7 +83,7 @@ async function main() {
   const kavindi = await db.user.create({
     data: {
       name: "Kavindi Rathnayake",
-      email: "kavindi@medequip.test",
+      email: "kavindi@serviceward.test",
       passwordHash,
       role: "ENGINEER",
       jobTitle: "Senior Biomedical Engineer",
@@ -91,10 +91,10 @@ async function main() {
     },
   });
   await db.user.create({
-    data: { name: "Dr. Sunil Perera", email: "dr.perera@medequip.test", passwordHash, role: "STAFF", jobTitle: "Consultant Radiologist", hospitalId: city.id },
+    data: { name: "Dr. Sunil Perera", email: "dr.perera@serviceward.test", passwordHash, role: "STAFF", jobTitle: "Consultant Radiologist", hospitalId: city.id },
   });
   await db.user.create({
-    data: { name: "Dilini Silva", email: "nurse.silva@medequip.test", passwordHash, role: "STAFF", jobTitle: "Nursing Officer, ICU", hospitalId: lakeside.id },
+    data: { name: "Dilini Silva", email: "nurse.silva@serviceward.test", passwordHash, role: "STAFF", jobTitle: "Nursing Officer, ICU", hospitalId: lakeside.id },
   });
 
   type DeviceSeed = {

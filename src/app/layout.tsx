@@ -6,7 +6,7 @@ const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: { default: "MedEquip", template: "%s · MedEquip" },
+  title: { default: "ServiceWard", template: "%s · ServiceWard" },
   description: "Medical equipment inventory and maintenance tracking for hospitals.",
 };
 

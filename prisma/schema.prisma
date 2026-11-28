@@ -1,4 +1,4 @@
-// MedEquip – biomedical equipment inventory and maintenance tracking.
+// ServiceWard – biomedical equipment inventory and maintenance tracking.
 // Hierarchy: Hospital -> Department -> Device. Engineers are assigned to hospitals.
 
 generator client {

@@ -2,7 +2,7 @@ import "server-only";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 
-export const SESSION_COOKIE = "medequip_session";
+export const SESSION_COOKIE = "serviceward_session";
 const SESSION_HOURS = 10; // roughly one working shift
 
 function key() {
