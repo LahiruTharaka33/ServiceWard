@@ -54,6 +54,17 @@ The seed creates these users. All of them share the development password defined
 
 Never use the seed or its password in production.
 
+## Deploying to Vercel
+
+1. Import the GitHub repo in Vercel (framework: Next.js, default settings).
+2. Add these environment variables (Production, Preview and Development):
+   - `DATABASE_URL`: Neon **pooled** connection string (host contains `-pooler`)
+   - `DIRECT_URL`: the same string **without** `-pooler` (used to apply migrations)
+   - `SESSION_SECRET`: a new random 32+ character string, different from your local one
+3. Deploy. The `vercel-build` script runs `prisma migrate deploy` before `next build`, so database changes are applied on each deploy.
+
+The repository is public, so demo accounts in a production database must never keep the seed password.
+
 ## Tech
 
 Next.js 16 (App Router, server actions) · TypeScript · PostgreSQL · Prisma 7 · Tailwind CSS 4 · signed-cookie sessions (`jose`) with bcrypt-hashed passwords.
